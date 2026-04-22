@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>App In Bill Xăng Dầu Chuẩn 7.2x20.99</title>
+    <style>
+        body { font-family: "Times New Roman", Times, serif; font-size: 14px; margin: 0; background: #eee; padding: 20px; }
+        .no-print { max-width: 600px; margin: 0 auto 20px auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        
+        /* Cấu hình kích thước chuẩn 7.2cm x 20.99cm */
+        .bill-container { 
+            width: 7.2cm; 
+            min-height: 20.99cm; 
+            background: white; 
+            padding: 5mm; 
+            margin: 0 auto; 
+            border: 1px dashed #bbb; 
+            box-sizing: border-box;
+        }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid black; padding: 5px; text-align: center; font-size: 12px; }
+        .text-left { text-align: left; }
+        .text-right { text-align: right; }
+        .header { text-align: center; font-weight: bold; line-height: 1.3; }
+        
+        .item-row { display: grid; grid-template-columns: 30px 1fr 80px 100px; gap: 5px; align-items: center; margin-bottom: 8px; border-bottom: 1px solid #f0f0f0; padding-bottom: 5px; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box; }
+        input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; }
+        
+        button { padding: 10px 15px; cursor: pointer; border: none; border-radius: 4px; font-weight: bold; width: 100%; margin-top: 5px; }
+        .btn-print { background: #27ae60; color: white; font-size: 16px; margin-top: 15px; }
+
+        @media print {
+            @page { size: 72mm 209.9mm; margin: 0; }
+            .no-print { display: none; }
+            .bill-container { border: none; margin: 0; width: 7.2cm; height: 20.99cm; }
+            body { background: white; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <h3>CẤU HÌNH HÓA ĐƠN</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+        <input type="text" id="khachHang" placeholder="Tên khách hàng" oninput="renderTable()">
+        <input type="text" id="bsXe" placeholder="Biển số xe" oninput="renderTable()">
+    </div>
+    
+    <hr>
+    <h4>Chọn mặt hàng & Nhập số lượng</h4>
+    <div id="product-list">
+        <div class="item-row">
+            <input type="checkbox" class="item-check" onchange="renderTable()">
+            <span class="item-name">Dầu DO 0.001S-V</span>
+            <input type="number" class="item-lit" placeholder="Lít" oninput="renderTable()">
+            <input type="number" class="item-gia" placeholder="Đơn giá" value="20000" oninput="renderTable()">
+        </div>
+        <div class="item-row">
+            <input type="checkbox" class="item-check" onchange="renderTable()">
+            <span class="item-name">Dầu DO 0.05S-II</span>
+            <input type="number" class="item-lit" placeholder="Lít" oninput="renderTable()">
+            <input type="number" class="item-gia" placeholder="Đơn giá" value="19500" oninput="renderTable()">
+        </div>
+        <div class="item-row">
+            <input type="checkbox" class="item-check" onchange="renderTable()">
+            <span class="item-name">Xăng A95</span>
+            <input type="number" class="item-lit" placeholder="Lít" oninput="renderTable()">
+            <input type="number" class="item-gia" placeholder="Đơn giá" value="23000" oninput="renderTable()">
+        </div>
+    </div>
+
+    <button style="background:#e74c3c; color: white;" onclick="resetForm()">Làm mới đơn</button>
+    <button class="btn-print" onclick="window.print()">IN HÓA ĐƠN</button>
+</div>
+
+<div class="bill-container">
+    <div class="header">
+        CỬA HÀNG XĂNG DẦU PHÚC LÂM 02<br>
+        ĐT: 0906 899 353<br>
+        <span style="font-weight: normal; font-size: 11px;">Nguyễn Văn Linh, Tân Phú, Đồng Nai</span>
+    </div>
+    
+    <div style="margin-top: 15px; line-height: 1.5; font-size: 13px;">
+        Khách hàng: <span id="out-kh" style="font-weight: bold;">...</span><br>
+        BS Xe: <span id="out-bs" style="font-weight: bold;">...</span><br>
+        Đ/C: Tân Phú, Đồng Nai
+    </div>
+
+    <div class="header" style="margin: 15px 0 5px 0; font-size: 16px;">HÓA ĐƠN BÁN LẺ</div>
+
+    <table>
+        <thead>
+            <tr>
+                <th width="40%">Tên hàng</th>
+                <th>Lít</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody id="bill-body">
+            </tbody>
+        <tfoot>
+            <tr style="font-weight: bold; background: #f9f9f9;">
+                <td colspan="3">Tổng cộng tiền</td>
+                <td id="out-total" class="text-right">0</td>
+            </tr>
+        </tfoot>
+    </table>
+    
+    <div style="margin-top: 20px; text-align: center; font-style: italic; font-size: 12px;">
+        Cảm ơn Quý khách - Hẹn gặp lại!
+    </div>
+</div>
+
+<script>
+    function renderTable() {
+        // Cập nhật thông tin khách hàng
+        document.getElementById('out-kh').innerText = document.getElementById('khachHang').value || '...';
+        document.getElementById('out-bs').innerText = document.getElementById('bsXe').value || '...';
+
+        const tbody = document.getElementById('bill-body');
+        tbody.innerHTML = "";
+        let tongDon = 0;
+        let hasItems = false;
+
+        // Lấy tất cả các dòng mặt hàng trong cấu hình
+        const rows = document.querySelectorAll('.item-row');
+        
+        rows.forEach(row => {
+            const isChecked = row.querySelector('.item-check').checked;
+            const name = row.querySelector('.item-name').innerText;
+            const lit = parseFloat(row.querySelector('.item-lit').value) || 0;
+            const gia = parseFloat(row.querySelector('.item-gia').value) || 0;
+
+            if (isChecked && lit > 0) {
+                hasItems = true;
+                const thanhTien = lit * gia;
+                tongDon += thanhTien;
+
+                const tr = `<tr>
+                    <td class="text-left">${name}</td>
+                    <td>${lit.toLocaleString('vi-VN', {minimumFractionDigits: 2})}</td>
+                    <td>${gia.toLocaleString('vi-VN')}</td>
+                    <td class="text-right">${thanhTien.toLocaleString('vi-VN')}</td>
+                </tr>`;
+                tbody.innerHTML += tr;
+            }
+        });
+
+        // Giữ tối thiểu 3 dòng trống cho đẹp form nếu chưa có hàng
+        const currentRows = tbody.querySelectorAll('tr').length;
+        const emptyRowsNeeded = Math.max(0, 3 - currentRows);
+        for(let i=0; i < emptyRowsNeeded; i++) {
+            tbody.innerHTML += `<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>`;
+        }
+
+        document.getElementById('out-total').innerText = tongDon.toLocaleString('vi-VN');
+    }
+
+    function resetForm() {
+        document.getElementById('khachHang').value = "";
+        document.getElementById('bsXe').value = "";
+        const rows = document.querySelectorAll('.item-row');
+        rows.forEach(row => {
+            row.querySelector('.item-check').checked = false;
+            row.querySelector('.item-lit').value = "";
+        });
+        renderTable();
+    }
+
+    // Khởi tạo bảng trống ban đầu
+    renderTable();
+</script>
+
+</body>
+</html>
